@@ -117,3 +117,12 @@ PRODUCT_PACKAGES += \
 # The Saffron & Olive / RPOS point-of-sale app is added by a separate include
 # (see README) once the base system boots.
 -include device/lenovo/b8080f/pos.mk
+
+# HIDL wrappers for the legacy HWC1/gralloc1 stack (Oreo SurfaceFlinger only
+# speaks HIDL; these AOSP shims load our hwcomposer/gralloc.msm8226 modules).
+PRODUCT_PACKAGES += \
+    android.hardware.graphics.mapper@2.0-impl \
+    android.hardware.graphics.allocator@2.0-impl
+
+# VINTF device manifest
+PRODUCT_MANIFEST_FILES += device/lenovo/b8080f/manifest.xml

@@ -22,8 +22,8 @@ TARGET_CPU_MEMCPY_BASE_OPT_DISABLE := true
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/kernel
 BOARD_KERNEL_BASE := 0x00000000
 BOARD_KERNEL_PAGESIZE := 2048
-# androidboot.selinux=permissive during bring-up only; tighten once it boots.
-BOARD_KERNEL_CMDLINE := console=ttyHSL0,115200,n8 androidboot.console=ttyHSL0 androidboot.hardware=qcom user_debug=31 msm_rtb.filter=0x37 androidboot.selinux=permissive
+# selinux=0 during bring-up only; tighten once it boots.
+BOARD_KERNEL_CMDLINE := console=ttyHSL0,115200,n8 androidboot.console=ttyHSL0 androidboot.hardware=qcom user_debug=31 msm_rtb.filter=0x37 selinux=0 panic=10
 BOARD_MKBOOTIMG_ARGS := --kernel_offset 0x00008000 --ramdisk_offset 0x01000000 --tags_offset 0x00000100 --dt $(DEVICE_PATH)/dt.img
 
 # Partitions (from the tablet's GPT)
@@ -92,3 +92,18 @@ TARGET_NEEDS_PLATFORM_TEXT_RELOCATIONS := true
 # HAL1 recording frames must travel as native_handle over binder (N marshalling); without this the
 # camera HAL tags frames kMetadataBufferTypeCameraSource and the foreign pointer dies cross-process
 TARGET_USES_MEDIA_EXTENSIONS := true
+
+# SELinux (bring-up: permissive via cmdline; policy version handled at kernel side)
+BOARD_SEPOLICY_DIRS := $(DEVICE_PATH)/sepolicy
+
+# LOS 15.1 kernel.mk requires this name even for TARGET_PREBUILT_KERNEL
+BOARD_KERNEL_IMAGE_NAME := zImage
+
+# Bring-up phase: stock recovery partition is 16MB and the O recovery ramdisk
+# does not fit yet. First boot only needs boot+system; recovery.img returns
+# once the ramdisk is slimmed (remove TARGET_NO_RECOVERY then).
+TARGET_NO_RECOVERY := true
+
+# Legacy 3.4 kernel has no hwbinder device; run SurfaceFlinger in its
+# HWC1-direct mode (Lineage legacy path) instead of composer@2.1 HIDL.
+TARGET_USES_HWC2 := false

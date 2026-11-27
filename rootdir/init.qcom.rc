@@ -216,3 +216,4 @@ on boot
     symlink /dev/video34 /dev/video/venus_dec_secure
     symlink /dev/video33 /dev/video/venus_enc
     symlink /dev/video35 /dev/video/venus_enc_secure
+
