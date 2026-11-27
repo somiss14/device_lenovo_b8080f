@@ -126,3 +126,7 @@ PRODUCT_PACKAGES += \
 
 # VINTF device manifest
 PRODUCT_MANIFEST_FILES += device/lenovo/b8080f/manifest.xml
+
+# b8080f 15.1: SF legacy HWC1 path dlopens vendor libs; their
+# DT_NEEDED deps must be in the default linker namespace.
+PRODUCT_COPY_FILES += device/lenovo/b8080f/public.libraries.txt:system/vendor/etc/public.libraries.txt

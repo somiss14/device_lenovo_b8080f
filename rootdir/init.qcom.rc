@@ -217,3 +217,10 @@ on boot
     symlink /dev/video33 /dev/video/venus_enc
     symlink /dev/video35 /dev/video/venus_enc_secure
 
+# b8080f bring-up black box: snapshot the kernel log to /data every 3s.
+# EDL/warm resets wipe ramoops, this file survives; read it after the next
+# crash from a diagnostic (14.1-boot) session.
+service b8080f-bootlog /system/bin/sh -c "while true; do dmesg > /data/b8080f-kmsg.log; logcat -d -b all > /data/b8080f-log.log; sleep 3; done"
+    class core
+    user root
+    seclabel u:r:kernel:s0
