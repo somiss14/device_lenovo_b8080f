@@ -1,0 +1,9 @@
+libmemalloc.so
+libqdutils.so
+libqservice.so
+liboverlay.so
+libhdmi.so
+libvirtual.so
+libbfqio_vendor.so
+libc2dcolorconvert.so
+libmm-gsl.so

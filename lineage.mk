@@ -1,6 +1,6 @@
-# Lenovo Yoga Tablet 10 HD+ (B8080-F, Wi-Fi only) - LineageOS 14.1 (Android 7.1)
+# Lenovo Yoga Tablet 10 HD+ (B8080-F, Wi-Fi only) - LineageOS 15.1 (Android 8.1) - experimental
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base.mk)
-$(call inherit-product, vendor/cm/config/common_full_tablet_wifionly.mk)
+$(call inherit-product, vendor/lineage/config/common_full_tablet_wifionly.mk)
 $(call inherit-product, device/lenovo/b8080f/device.mk)
 
 PRODUCT_NAME := lineage_b8080f

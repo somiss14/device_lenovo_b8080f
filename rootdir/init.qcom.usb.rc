@@ -130,3 +130,15 @@ on property:sys.usb.config=ptp,adb
     start adbd
     setprop sys.usb.state $sys.usb.config
 
+
+# b8080f: Oreo init only composes the gadget through configfs paths that need
+# /sys/class/udc, which the 3.4 msm hs-usb driver never exposes. Kick-start the
+# legacy android0 composition by hand as soon as adbd is up.
+on property:init.svc.adbd=running
+    setprop sys.usb.config adb
+
+# b8080f: compose at boot as well; the qcom-usb-sh script cannot exec under
+# Oreo SELinux, so kick the legacy composition from rc directly.
+on boot
+    setprop persist.sys.usb.config adb
+    setprop sys.usb.config adb

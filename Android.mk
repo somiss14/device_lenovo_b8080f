@@ -68,3 +68,17 @@ endef
 $(foreach f,$(B8080F_FW_FILES),$(eval $(call b8080f-copy-fw,$(f))))
 
 endif
+# ---------------------------------------------------------------------------
+# INSTALLED_KERNEL_HEADERS: build/make/core/binary.mk rewrites old-style
+# KERNEL_OBJ/usr deps to this phony; LOS kernel.mk only defines it for full
+# kernel builds. We ship a prebuilt kernel, so export the 3.4 UAPI headers
+# (Lenovo source tree in kernel/lenovo/b8080f-uapi-src) via install-uapi.sh
+# and point the phony at the stamp.
+KERNEL_HDRS_OUT := $(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
+
+$(KERNEL_HDRS_OUT)/.uapi-stamp: $(wildcard kernel/lenovo/b8080f-uapi-src/include/*/*.h) device/lenovo/b8080f/install-uapi.sh
+	@bash device/lenovo/b8080f/install-uapi.sh kernel/lenovo/b8080f-uapi-src $(KERNEL_HDRS_OUT)
+	@touch $@
+
+.PHONY: INSTALLED_KERNEL_HEADERS
+INSTALLED_KERNEL_HEADERS: $(KERNEL_HDRS_OUT)/.uapi-stamp

@@ -1,0 +1,39 @@
+# b8080f (kernel 3.4) bring-up compat rules.
+#
+# The 3.4 initramfs is ramfs WITHOUT security xattr support, and LK discards
+# the boot-header cmdline (so no androidboot.selinux=permissive/selinux=0
+# reach the kernel; policy must load and work under enforcing). Because of the
+# missing xattrs, /init and the other ramdisk binaries keep their genfs rootfs
+# label (see the private/file_contexts edit) instead of *_exec labels.
+# Recreate the exec domain transitions that the labelled files provide.
+
+# first stage (kernel domain) -> init, via rootfs-labelled /init
+allow kernel rootfs:file { execute read open getattr };
+allow kernel init:process transition;
+type_transition kernel rootfs:process init;
+
+# init -> ueventd, via rootfs-labelled /sbin/ueventd
+allow init rootfs:file { execute read open getattr };
+allow init ueventd:process transition;
+type_transition init rootfs:process ueventd;
+
+# execve of rootfs-labelled /init lands init in its own domain: the
+# entrypoint check applies to init itself (scontext=tcontext=init).
+allow init rootfs:file entrypoint;
+allow ueventd rootfs:file entrypoint;
+
+# init chmods /insmod_legacy and runs ramdisk helpers without a domain
+# transition -> needs setattr + execute_no_trans on rootfs (neverallow in
+# init.te relaxed to exempt rootfs, see that file).
+allow init rootfs:file { setattr execute_no_trans };
+
+# 3.4 request_module() from init (kmod=personality-8 etc.)
+allow init kernel:system module_request;
+allow ueventd kernel:system module_request;
+
+# BRING-UP: the qcom vendor/device sepolicy that LOS 14.1 relied on is N-format
+# and not yet ported to O (hundreds of rules: sysfs_usb, i2c devices, kgsl,
+# camera, audio...). Until it is, run every domain permissive so denials are
+# logged but not enforced; labeling and policy-load stay intact. Remove before
+# any release candidate.
+# (permissive handled in system sepolicy private bring-up file)
