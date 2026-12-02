@@ -1,0 +1,8 @@
+LOCAL_PATH := $(call my-dir)
+include $(CLEAR_VARS)
+LOCAL_MODULE := sm_shim
+LOCAL_SRC_FILES := sm_shim.c
+LOCAL_MODULE_TAGS := optional
+LOCAL_VENDOR_MODULE := false
+LOCAL_SHARED_LIBRARIES :=
+include $(BUILD_EXECUTABLE)

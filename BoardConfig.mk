@@ -93,6 +93,11 @@ TARGET_NEEDS_PLATFORM_TEXT_RELOCATIONS := true
 # camera HAL tags frames kMetadataBufferTypeCameraSource and the foreign pointer dies cross-process
 TARGET_USES_MEDIA_EXTENSIONS := true
 
+# Camera temporarily DISABLED: the HAL1 client path deadlocks CameraService
+# (holds mInterfaceMutex) and hangs SystemUI's flashlight probe -> black UI +
+# ANR churn. Boot/UI stability first; re-enable when the deadlock is fixed.
+# TARGET_HAS_LEGACY_CAMERA_HAL1 := true
+
 # SELinux (bring-up: permissive via cmdline; policy version handled at kernel side)
 BOARD_SEPOLICY_DIRS := $(DEVICE_PATH)/sepolicy
 

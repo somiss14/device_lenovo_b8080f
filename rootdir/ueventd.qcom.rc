@@ -177,3 +177,7 @@
 /dev/uio0                 0660   system     system
 /dev/uio1                 0660   system     system
 /dev/uio2                 0660   system     system
+
+# b8080f: Android O ueventd no longer searches /firmware/image by default;
+# without it the 3.4 kernel spins forever retrying mba.mdt (watchdog bite).
+firmware_directories /firmware/image/

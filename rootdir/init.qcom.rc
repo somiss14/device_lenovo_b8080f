@@ -42,6 +42,8 @@ on post-fs-data
     setprop vold.post_fs_data_done 1
 
 on early-boot
+    setprop persist.sys.disable_rescue true
+
     start ssr_relax
     start sensors_boot
 
@@ -176,7 +178,7 @@ service wpa_supplicant /system/bin/wpa_supplicant \
 
 # Stock HAL1 camera daemon (mm-camera ISP). HAL (cameraserver) and daemon talk
 # over /data/cam_socketN unix sockets whose group is the daemon's fsgid, so it
-NB: the daemon primary group must be camera (AID_CAMERA) -- this
+# NB: the daemon primary group must be camera (AID_CAMERA) -- this
 # build cameraserver runs gid=camera and the /data/cam_socketN group follows
 # the daemon fsgid. NB: this init (backported parser) enforces
 # IsValidName: alnum/_/- and <=16 chars -- the stock 17-char name
@@ -224,3 +226,40 @@ service b8080f-bootlog /system/bin/sh -c "while true; do dmesg > /data/b8080f-km
     class core
     user root
     seclabel u:r:kernel:s0
+
+# b8080f 15.1: linker [legacy] non-isolated namespace resolves DT_NEEDED vendor
+# deps (libmemalloc, libqdutils, ...) via LD_LIBRARY_PATH; add vendor paths early
+# so SurfaceFlinger's gralloc/hwcomposer dlopens can locate them.
+on early-init
+    export LD_LIBRARY_PATH /system/lib:/system/lib/egl:/vendor/lib:/vendor/lib/egl
+
+# b8080f: SMDBG visibility -- 3.4 kernel ships /dev/kmsg crw-------
+on early-boot
+    chmod 0666 /dev/kmsg
+
+# b8080f: authorize trusted adb host key without dialog
+on post-fs-data
+    mkdir /data/misc/adb 0770 system shell
+    copy /adb_keys /data/misc/adb/adb_keys
+    chown system shell /data/misc/adb/adb_keys
+    chmod 0640 /data/misc/adb/adb_keys
+
+# b8080f: NOTE max_restarts stays 0 (unlimited): any nonzero limit
+# makes kernel 3.4 PANIC on the first modem stall ("Subsystems have crashed").
+
+# b8080f: LOS 15.1 tree ships bootanimation binary and SurfaceFlinger sends
+# ctl.start=bootanim, but NO init.rc in the tree ever defined the service -
+# so boot stayed at the static LK logo forever. Restore the AOSP definition.
+service bootanim /system/bin/bootanimation
+    class core
+    user graphics
+    group graphics audio
+    disabled
+    oneshot
+
+# b8080f: kernel 3.4 fdtable (alloc_fd bitmap) races under modem-SSR churn;
+# a lone Oops with panic_on_oops=1 panicked the whole box 5-13 min after boot.
+# Fatal-optional oopses + fast auto-reboot on a true panic instead.
+on boot
+    write /proc/sys/kernel/panic_on_oops 0
+    write /proc/sys/kernel/panic 20

@@ -36,6 +36,12 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/init.qcom.usb.rc:root/init.qcom.usb.rc \
     $(LOCAL_PATH)/rootdir/init.qcom.usb.sh:root/init.qcom.usb.sh \
     $(LOCAL_PATH)/rootdir/ueventd.qcom.rc:root/ueventd.qcom.rc \
+    $(LOCAL_PATH)/rootdir/plat_property_contexts:root/plat_property_contexts \
+    $(LOCAL_PATH)/rootdir/plat_service_contexts:root/plat_service_contexts \
+    $(LOCAL_PATH)/rootdir/plat_seapp_contexts:root/plat_seapp_contexts \
+    $(LOCAL_PATH)/rootdir/plat_hwservice_contexts:root/plat_hwservice_contexts \
+    $(LOCAL_PATH)/rootdir/nonplat_service_contexts:root/nonplat_service_contexts \
+    $(LOCAL_PATH)/rootdir/nonplat_hwservice_contexts:root/nonplat_hwservice_contexts \
     $(LOCAL_PATH)/rootdir/bootlog.sh:root/bootlog.sh \
     $(LOCAL_PATH)/rootdir/adb_keys:root/adb_keys \
     $(LOCAL_PATH)/rootdir/ssr_relax.sh:root/ssr_relax.sh \
@@ -50,6 +56,7 @@ PRODUCT_COPY_FILES += \
 
 # Graphics / display (built from source; Adreno blobs come from stock)
 PRODUCT_PACKAGES += \
+    sm_shim \
     libqpc \
     gralloc.msm8226 \
     hwcomposer.msm8226 \
@@ -86,6 +93,11 @@ PRODUCT_PACKAGES += \
     libOmxCore \
     libOmxVenc \
     libstagefrighthw
+
+# Camera (legacy HAL1): provider + device shims loaded in passthrough by mediaserver
+PRODUCT_PACKAGES += \
+    android.hardware.camera.provider@2.4-impl-legacy \
+    camera.device@1.0-impl-legacy
 
 # Wi-Fi
 PRODUCT_PACKAGES += \
@@ -130,3 +142,7 @@ PRODUCT_MANIFEST_FILES += device/lenovo/b8080f/manifest.xml
 # b8080f 15.1: SF legacy HWC1 path dlopens vendor libs; their
 # DT_NEEDED deps must be in the default linker namespace.
 PRODUCT_COPY_FILES += device/lenovo/b8080f/public.libraries.txt:system/vendor/etc/public.libraries.txt
+
+# b8080f: no hwbinder on the 3.4 kernel; use libaudiohal's local factory
+# with the stock 4.4 audio.primary blob (Lineage legacy-audio switch).
+USE_LEGACY_LOCAL_AUDIO_HAL := true

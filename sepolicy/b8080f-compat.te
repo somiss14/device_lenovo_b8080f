@@ -37,3 +37,24 @@ allow ueventd kernel:system module_request;
 permissive kernel;
 permissive init;
 permissive adbd;
+
+# b8080f gate: graphics/input chain
+permissive surfaceflinger;
+permissive bootanim;
+permissive system_server;
+permissive zygote;
+
+# b8080f: ueventd loads adsp/mba/wcnss firmware from the vfat /firmware
+# mount; without this every firmware load fails and the 3.4 kernel loops
+# retrying mba.mdt until the watchdog barks (restart2bootloader/EDL).
+permissive ueventd;
+
+# b8080f: these daemons have no domain in our minimal bring-up policy
+# (init logs "does not have a SELinux domain defined" and they exit(1)
+# when force-started). Run them permissive in the kernel domain.
+permissive servicemanager;
+permissive logd;
+permissive netd;
+permissive keystore;
+permissive audioserver;
+permissive vold;
